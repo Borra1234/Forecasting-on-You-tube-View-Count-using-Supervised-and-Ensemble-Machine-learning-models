@@ -1,0 +1,2 @@
+# Forecasting-on-You-tube-View-Count-using-Supervised-and-Ensemble-Machine-learning-models
+The results of this project demonstrate how machine learning techniques can help predict online content popularity and assist content creators and marketers in making data-driven decisions. Ensemble models often outperform individual models due to their ability to reduce variance and improve predictive accuracy.
