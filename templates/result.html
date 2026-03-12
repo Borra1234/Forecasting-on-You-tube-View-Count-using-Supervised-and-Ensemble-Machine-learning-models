@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Prediction Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+       .graph-container {
+            width: 100%;
+            max-width: 800px;
+            margin: 20px auto;
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0a0;
+            position: relative;
+            height: 450px;
+            display: flex;
+            flex-direction: row;
+            align-items: flex-end;
+        }
+        .bar-container {
+            flex: 1;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            height: 400px;
+            position: relative;
+        }
+        .bar {
+            width: 80px; /* Fixed width for each bar */
+            background-color: #1f77b4; /* Blue for all bars */
+            position: relative;
+            transition: height 0.3s ease;
+        }
+        .bar-label {
+            position: absolute;
+            bottom: -50px; /* Below the bar */
+            transform: rotate(-45deg); /* Rotate for readability */
+            font-size: 12px;
+            color: black;
+            text-align: center;
+            width: 100px;
+            left: -10px;
+        }
+        .bar-value {
+            position: absolute;
+            top: -20px; /* Above the bar */
+            color: black;
+            font-size: 12px;
+            width: 100%;
+            text-align: center;
+        }
+        .y-axis {
+            width: 50px;
+            height: 400px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            margin-right: 10px;
+            font-size: 12px;
+        }
+        .y-tick {
+            position: absolute;
+            right: 5px;
+            font-size: 12px;
+            color: black;
+        }
+        .y-line {
+            position: absolute;
+            right: 0;
+            width: 5px;
+            height: 1px;
+            background-color: black;
+        }
+        p{
+            background-color:white;
+            color:red;
+            font-size: x-large;
+            font-weight:bold;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Prediction Result</h1>
+    <p>Predicted View Count: {{ prediction | round(0) }}</p>
+    <h2>Input Features</h2>
+    <div class="graph-container">
+        <div class="y-axis" id="y-axis"></div>
+        <div class="bar-container" id="bar-graph"></div>
+    </div>
+    <br><br><br><br>
+    <a href="/">Back to Home</a>
+
+    <script>
+        // Parse the input data passed from Flask
+        const inputData = JSON.parse('{{ input_data | safe }}');
+        
+        // Get containers
+        const barContainer = document.getElementById('bar-graph');
+        const yAxisContainer = document.getElementById('y-axis');
+        
+        // Define feature names and their values
+        const features = [
+            {name: 'Title Length', key: 'title_length'},
+            {name: 'Description Length', key: 'description_length'},
+            {name: 'Tags Count', key: 'tags_count'},
+            {name: 'Likes', key: 'likes'},
+            {name: 'Dislikes', key: 'dislikes'},
+            {name: 'Days Since Upload', key: 'upload_days_ago'},
+            {name: 'Engagement Rate', key: 'engagement_rate'}
+        ];
+        
+        // Get values and determine max value
+        const values = features.map(f => inputData[f.key]);
+        const maxValue = Math.max(...values, 1); // Avoid division by zero
+        const containerHeight = 400; // Match bar-container height
+        
+        // Create bars dynamically
+        features.forEach(feature => {
+            const value = inputData[feature.key];
+            const height = (value / maxValue) * containerHeight; // Scale height based on maxValue
+            
+            // Create bar div
+            const bar = document.createElement('div');
+            bar.className = 'bar';
+            bar.style.height = `${height}px`;
+            
+            // Add feature name label
+            const label = document.createElement('span');
+            label.className = 'bar-label';
+            label.textContent = feature.name;
+            bar.appendChild(label);
+            
+            // Add value
+            const valueSpan = document.createElement('span');
+            valueSpan.className = 'bar-value';
+            valueSpan.textContent = value.toFixed(2);
+            bar.appendChild(valueSpan);
+            
+            // Append to container
+            barContainer.appendChild(bar);
+        });
+        
+        // Create y-axis ticks and lines (0 to maxValue)
+        const numTicks = 6; // Number of y-axis labels
+        const tickValues = Array.from(
+            {length: numTicks},
+            (_, i) => (i / (numTicks - 1)) * maxValue
+        ); // Linearly spaced from 0 to maxValue
+        
+        tickValues.reverse().forEach((value, index) => {
+            // Calculate position from top (maxValue at top, 0 at bottom)
+            const position = (index / (numTicks - 1)) * containerHeight;
+            
+            // Create tick label
+            const tick = document.createElement('div');
+            tick.className = 'y-tick';
+            tick.style.top = `${position}px`; // Position from top
+            tick.textContent = value.toFixed(0); // Round to integer
+            
+            // Create tick line
+            const line = document.createElement('div');
+            line.className = 'y-line';
+            line.style.top = `${position}px`; // Match label position
+            
+            // Append to y-axis
+            yAxisContainer.appendChild(tick);
+           
+        });
+    </script>
+</body>
